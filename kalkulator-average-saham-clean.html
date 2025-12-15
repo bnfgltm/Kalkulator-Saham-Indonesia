@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulator Average Saham</title>
+  <style>
+    :root{
+      --bg:#f4f6f8; --card:#ffffff; --text:#111; --muted:#5b6673;
+      --border:#d7dde4; --accent:#0d6efd; --danger:#d93025;
+      --soft: rgba(13,110,253,0.08);
+    }
+    .dark{
+      --bg:#0f1115; --card:#161a22; --text:#f3f6fb; --muted:#aab4c0;
+      --border:#2a3240; --accent:#4c8dff; --danger:#ff6b6b;
+      --soft: rgba(76,141,255,0.14);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:22px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg); color:var(--text);
+    }
+    .wrap{max-width:820px; margin:0 auto; display:grid; gap:14px}
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 16px; background:var(--card); border:1px solid var(--border);
+      border-radius:14px;
+    }
+    h1{font-size:18px; margin:0}
+    .btn{
+      border:1px solid var(--border);
+      background:transparent; color:var(--text);
+      padding:8px 10px; border-radius:10px; cursor:pointer;
+    }
+    .grid{display:grid; gap:14px}
+    @media(min-width:860px){ .grid{grid-template-columns:1fr 1fr} }
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:14px;
+      padding:16px;
+    }
+    .card h2{font-size:15px; margin:0 0 10px}
+    .row{display:grid; grid-template-columns:1fr; gap:10px}
+    @media(min-width:520px){ .row{grid-template-columns:1fr 1fr} }
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+    input{
+      width:100%; padding:10px; border-radius:10px;
+      border:1px solid var(--border); background:transparent; color:var(--text);
+    }
+    .sep{height:1px; background:var(--border); margin:12px 0}
+    .out{
+      background:var(--soft); border:1px dashed var(--border);
+      border-radius:12px; padding:12px;
+      display:grid; gap:8px;
+    }
+    .kv{display:flex; justify-content:space-between}
+    .k{font-size:12px; color:var(--muted)}
+    .v{font-weight:700}
+    .err{color:var(--danger); font-size:12px; min-height:16px}
+    .actions{display:flex; gap:10px; margin-top:12px}
+    .mono{font-variant-numeric: tabular-nums}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Kalkulator Average Saham</h1>
+    <button class="btn" onclick="document.body.classList.toggle('dark')">🌙 Dark</button>
+  </header>
+
+  <div class="grid">
+    <!-- FUNCTION 1 -->
+    <section class="card">
+      <h2>1) Hitung Average Setelah Beli</h2>
+
+      <div class="row">
+        <div>
+          <label>Qty Saham Saat Ini (lot)</label>
+          <input id="curLots" type="number">
+        </div>
+        <div>
+          <label>Harga per lembar (Rp)</label>
+          <input id="curPrice" type="number">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="row">
+        <div>
+          <label>Qty Beli (lot)</label>
+          <input id="buyLots" type="number">
+        </div>
+        <div>
+          <label>Harga per lembar (Rp)</label>
+          <input id="buyPrice" type="number">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="out">
+        <div class="kv"><span class="k">Harga Average (Rp/lembar)</span><span class="v mono" id="avg1">-</span></div>
+        <div class="kv"><span class="k">Total Saham (Lot)</span><span class="v mono" id="totLot">-</span></div>
+        <div class="kv"><span class="k">Total (Rupiah)</span><span class="v mono" id="totRp">-</span></div>
+      </div>
+
+      <div class="err" id="err1"></div>
+
+      <div class="actions">
+        <button class="btn" onclick="resetCalc1()">🔄 Reset</button>
+      </div>
+    </section>
+
+    <!-- FUNCTION 2 -->
+    <section class="card">
+      <h2>2) Kejar Average yang Diinginkan</h2>
+
+      <div class="row">
+        <div>
+          <label>Qty Saham Saat Ini (lot)</label>
+          <input id="tLots" type="number">
+        </div>
+        <div>
+          <label>Harga per lembar (Rp)</label>
+          <input id="tPrice" type="number">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="row">
+        <div>
+          <label>Average yang Diinginkan (Rp/lembar)</label>
+          <input id="tTarget" type="number">
+        </div>
+        <div>
+          <label>Harga saham saat ini (Rp/lembar)</label>
+          <input id="tMarket" type="number">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="out">
+        <div class="kv"><span class="k">Lot yang Harus Dibeli</span><span class="v mono" id="needLot">-</span></div>
+        <div class="kv"><span class="k">Dana Dibutuhkan (Rp)</span><span class="v mono" id="needRp">-</span></div>
+        <div class="kv"><span class="k">Average setelah beli (cek)</span><span class="v mono" id="checkAvg">-</span></div>
+      </div>
+
+      <div class="err" id="err2"></div>
+
+      <div class="actions">
+        <button class="btn" onclick="resetCalc2()">🔄 Reset</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const LOT = 100;
+const rupiah = n => isFinite(n) ? "Rp " + Math.round(n).toLocaleString("id-ID") : "-";
+
+function calc1(){
+  const a=+curLots.value,b=+curPrice.value,c=+buyLots.value,d=+buyPrice.value;
+  if(a>0&&b>0&&c>0&&d>0){
+    const totalLot=a+c;
+    const totalRp=(a*LOT*b)+(c*LOT*d);
+    avg1.innerText=rupiah(totalRp/(totalLot*LOT));
+    totLot.innerText=totalLot+" lot";
+    totRp.innerText=rupiah(totalRp);
+  }
+}
+function calc2(){
+  const q=+tLots.value,p=+tPrice.value,t=+tTarget.value,m=+tMarket.value;
+  if(q>0&&p>0&&t>0&&m>0&&m!==t){
+    let need=(q*(p-t))/(t-m);
+    if(need>0){
+      need=Math.ceil(need);
+      needLot.innerText=need+" lot";
+      needRp.innerText=rupiah(need*LOT*m);
+      checkAvg.innerText=rupiah(((q*LOT*p)+(need*LOT*m))/((q+need)*LOT));
+    }
+  }
+}
+function resetCalc1(){
+  ["curLots","curPrice","buyLots","buyPrice"].forEach(id=>document.getElementById(id).value="");
+  avg1.innerText=totLot.innerText=totRp.innerText="-";
+}
+function resetCalc2(){
+  ["tLots","tPrice","tTarget","tMarket"].forEach(id=>document.getElementById(id).value="");
+  needLot.innerText=needRp.innerText=checkAvg.innerText="-";
+}
+document.querySelectorAll("#curLots,#curPrice,#buyLots,#buyPrice").forEach(i=>i.addEventListener("input",calc1));
+document.querySelectorAll("#tLots,#tPrice,#tTarget,#tMarket").forEach(i=>i.addEventListener("input",calc2));
+</script>
+</body>
+</html>
